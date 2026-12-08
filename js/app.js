@@ -97,6 +97,13 @@ function lidParams(base, tgt, k, side) {
   return [[k, 0.9 * hu + 3, 0.6 * hl + 2, OPTS.lidLash], [c1[0], c1[1], c2[0], c2[1]], [up, lo, cl, OPTS.lidRes]];
 }
 
+/** show the whole camera picture (no zoom); fill the screen only when that crops less than 10 % */
+function fitView(vw, vh) {
+  if (!vw || !vh) return;
+  const sr = innerWidth / innerHeight, vr = vw / vh, crop = 1 - Math.min(sr / vr, vr / sr);
+  document.body.classList.toggle("fill", crop < 0.1);
+}
+
 // ---------------------------------------------------------------- live camera
 async function live() {
   $("go").disabled = true; $("status").textContent = "لحظة… نجهّز المراية";
@@ -105,7 +112,11 @@ async function live() {
   if (Q.has("cam")) { video.src = Q.get("cam"); video.loop = true; await video.play(); }         // dev: a clip stands in for the camera
   else {
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false }); }
+    // ask in landscape terms (the phone rotates the stream for portrait): asking 720 x 1280 made phones fall back to
+    // 640 x 480, which the full-screen view then cropped and blew up (owner: "super bad quality, super zoomed in")
+    const tries = [{ facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }, { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, { facingMode: "user" }];
+    for (const v of tries) { try { stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); break; } catch (e) { stream = null; } }
+    try { if (!stream) throw new Error("no camera"); }
     catch (e) { $("status").textContent = "نحتاج الكاميرا عشان تشتغل المراية. اسمح لها وجرّب مرة ثانية"; $("go").disabled = false; return; }
     video.srcObject = stream; await video.play();
   }
@@ -113,10 +124,16 @@ async function live() {
   catch (e) { $("status").textContent = "جهازك ما قدر يشغّل المراية: " + e.message; log(e.stack || e); return; }
   await sounds.load(); mind.onSound = (n) => sounds.play(n);
   document.body.classList.add("running");
+  const fit = () => fitView(video.videoWidth, video.videoHeight);
+  fit(); window.addEventListener("resize", fit); video.addEventListener("resize", fit);
   let nF = 0, tF = performance.now();
   const tick = async () => {
     if (video.readyState >= 2) await step(video, video.videoWidth, video.videoHeight, performance.now() / 1000, performance.now(), false);
-    if (++nF % 120 === 0) { const now = performance.now(); log(`fps ${(120000 / (now - tF)).toFixed(1)} model runs ${modelRuns}`); tF = now; modelRuns = 0; }
+    if (++nF % 60 === 0) {
+      const now = performance.now(), fps = 60000 / (now - tF);
+      if (Q.has("info")) $("info").textContent = `${video.videoWidth}x${video.videoHeight} · ${student.ep} · ${fps.toFixed(0)} fps · model ${(modelRuns * 1000 / (now - tF)).toFixed(0)}/s`;
+      log(`fps ${fps.toFixed(1)} model runs ${modelRuns}`); tF = now; modelRuns = 0;
+    }
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(tick); else requestAnimationFrame(tick);
   };
   tick();

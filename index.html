@@ -21,8 +21,15 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
     font-family: -apple-system, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-  #cam { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  #view { position: fixed; inset: 0; width: 100vw; height: 100dvh; object-fit: cover; transform: scaleX(-1); opacity: 0; transition: opacity .6s; }
+  /* the camera video stays a real on-screen element under the canvas (a 1 px hidden video can be throttled on iPhones) */
+  #cam, #view { position: fixed; inset: 0; width: 100vw; height: 100dvh; object-fit: contain; transform: scaleX(-1); background: #000; }
+  #cam { opacity: 0; pointer-events: none; }
+  body.running #cam { opacity: 1; }
+  body.fill #cam, body.fill #view { object-fit: cover; }
+  #view { opacity: 0; transition: opacity .6s; }
+  #info { position: fixed; left: 8px; top: calc(8px + env(safe-area-inset-top)); font: 12px/1.4 ui-monospace, Menlo, monospace; color: #fff;
+    background: rgba(0,0,0,.45); padding: 3px 7px; border-radius: 6px; direction: ltr; pointer-events: none; }
+  #info:empty { display: none; }
   body.running #view { opacity: 1; }
   body.render #view { transform: none; }
   #intro { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px 16px; transition: opacity .5s; }
@@ -61,6 +68,7 @@
     </div>
   </div>
   <div id="hint">ناظر نفسك… واثبت شوي</div>
-  <script type="module" src="js/app.js"></script>
+  <div id="info"></div>
+  <script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>
