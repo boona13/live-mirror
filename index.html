@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>المراية الحية</title>
+<meta name="description" content="افتح الكاميرا الأمامية وناظر نفسك… واثبت شوي">
+<meta property="og:title" content="المراية الحية">
+<meta property="og:description" content="افتح الكاميرا الأمامية وناظر نفسك… واثبت شوي">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boona13.github.io/live-mirror/">
+<meta property="og:image" content="https://boona13.github.io/live-mirror/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="المراية الحية">
+<meta name="twitter:image" content="https://boona13.github.io/live-mirror/og.jpg">
+<style>
+  :root { --bg: #0b0b0d; --fg: #f4f1ea; --dim: #a7a29a; --edge: rgba(244, 241, 234, 0.16); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
+    font-family: -apple-system, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #cam { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100dvh; object-fit: cover; transform: scaleX(-1); opacity: 0; transition: opacity .6s; }
+  body.running #view { opacity: 1; }
+  body.render #view { transform: none; }
+  #intro { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px 16px; transition: opacity .5s; }
+  body.running #intro { opacity: 0; pointer-events: none; }
+  .card { width: min(420px, 100%); text-align: center; }
+  .glass { width: 132px; height: 176px; margin: 0 auto 28px; border-radius: 66px 66px 24px 24px; border: 1.5px solid var(--edge);
+    background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 45%, rgba(255,255,255,.07)); position: relative; overflow: hidden; }
+  .glass::after { content: ""; position: absolute; inset: -40% 40% -40% -30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: rotate(12deg); animation: sheen 4.5s ease-in-out infinite; }
+  @keyframes sheen { 0%, 60% { translate: -120% 0; } 100% { translate: 220% 0; } }
+  h1 { font-size: 34px; font-weight: 700; letter-spacing: 0; margin-bottom: 10px; }
+  p.sub { color: var(--dim); font-size: 17px; line-height: 1.7; margin-bottom: 28px; }
+  button { font: inherit; font-size: 18px; font-weight: 600; color: var(--bg); background: var(--fg); border: 0; border-radius: 999px;
+    padding: 15px 34px; min-width: 220px; cursor: pointer; }
+  button:disabled { opacity: .55; }
+  #status { min-height: 24px; margin-top: 18px; color: var(--dim); font-size: 15px; line-height: 1.6; }
+  .track { height: 3px; width: 160px; margin: 14px auto 0; background: var(--edge); border-radius: 2px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: var(--fg); transition: width .2s; }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom)); text-align: center; font-size: 16px;
+    color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7); opacity: 0; pointer-events: none; }
+  body.running:not(.render) #hint { animation: hint 6s ease 1s forwards; }
+  @keyframes hint { 0% { opacity: 0; } 15%, 70% { opacity: .9; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <canvas id="view"></canvas>
+  <div id="intro">
+    <div class="card">
+      <div class="glass" aria-hidden="true"></div>
+      <h1>المراية الحية</h1>
+      <p class="sub">قرّب وجهك، ناظر نفسك… واثبت شوي</p>
+      <button id="go">افتح المراية</button>
+      <div class="track"><div id="bar"></div></div>
+      <div id="status"></div>
+    </div>
+  </div>
+  <div id="hint">ناظر نفسك… واثبت شوي</div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
